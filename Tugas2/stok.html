@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://www.ut.ac.id/wp-content/uploads/2023/08/LOGO-UTBA-FIT-150x150.png" sizes="32x32">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/dataBahanAjar.js"></script>
+    <title>Info Bahan Ajar (Stok)</title>
+</head>
+<body >
+<div id="app">
+    <div class="nav" v-html="menu"></div>
+    <div class="content">
+        <div class="header-content">
+            <h2>Info Bahan Ajar (Stok) {{pilUpbjjChanged}}</h2>
+        </div>
+        <div class="main-content">
+            <div :class="bar_content">
+             <select v-model="pilUpbjj">
+                <option value="">
+                    Pilih UPBJJ
+                </option>
+                <option v-for="item in upbjjList" :value="item">{{item}}</option>
+            </select>  
+            <select v-model="pilKategori" v-if="pilUpbjjChanged">
+                <option disabled value="">
+                    Pilih Kategori
+                </option>
+                <option v-for="item in kategoriList" :value="item">{{item}}</option>
+            </select>  
+            
+            <label>
+                <input type="checkbox" v-model="outStok">
+                Out of Stock
+            </label>
+            <label>
+                <input type="checkbox" v-model="underStok">
+                Understock
+            </label>
+           <button class="bg-kuning" @click="resetFilter()">
+                <i class="bx bx-reset" ></i> Reset
+           </button>
+            </div>
+           
+            <div class="list-buku-table">
+                <table>
+                <thead>
+                    <tr>
+                    <th>Kode/Judul</th>
+                    <th>Kategori</th>
+                    <th>UT-Daerah</th>
+                    <th>Lokasi Rak</th>
+                    <th>Stok</th>
+                    <th>Min Stok</th>
+                     <th>Status</th>
+                    <th>Catatan</th>
+                     <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>  
+                    <tr v-for="item in dataHandle" @dblclick="tampil_data(item)">
+                    <td>{{item.judul}}({{item.kode}})</td>
+                    <td v-text="item.kategori"></td>
+                    <td v-text="item.upbjj"></td>
+                    <td>{{item.lokasiRak}}</td>
+                    <td>{{item.qty}}</td>
+                    <td>{{item.safety}}</td>
+                    <td>
+                        <span v-if="item.qty === 0" >Habis</span>
+                        <span v-else-if="item.qty <= item.safety" class="badge badge-min">Lapor / Re-stock</span>
+                        <span v-else>Aman</span>
+                    </td>
+                    <td v-html="item.catatanHTML"></td>
+                    <td><button><i class="bx bx-pencil"></i></button></td>
+                    </tr>      
+                </tbody>  
+                </table>
+            </div>
+        
+        </div>
+        <div class="footer-content">
+
+        </div>
+    </div>
+    <div v-if="isModalOpen" id="modal" class="modal modal-overlay">
+        <div class="deskripsi modal-box">
+                    <button @click="modalClose()" class="modal-close">×</button>
+                    <h3 style="text-align: center;">Tambah Stok Buku</h3>
+                    <hr style="border: 1px solid #ccc; margin-bottom: 20px">
+                    <div class="item-deskripsi">
+                        <label>Kode:</label>
+                        <input  v-model="kode"  style="width: 100%;padding: 3px;border: none;border-bottom: 1px solid #ccc;" type="text" :value="">
+                    </div>
+                    <div class="item-deskripsi">
+                        <label>Kategori :</label>
+                        <input  id="kode-barang1"  style="width: 100%;padding: 3px;border: none;border-bottom: 1px solid #ccc;" type="text" >
+                    </div>
+                    <div class="item-deskripsi">
+                        <label>Nama Barang :</label>
+                        <input  id="nama-barang1"  style="width: 100%;padding: 3px;border: none;border-bottom: 1px solid #ccc;" type="text" >
+                    </div>
+                    <div class="item-deskripsi">
+                        <label>UT Daerah :</label>
+                        <input  id="jenis-barang1"  style="width: 100%;padding: 3px;border: none;border-bottom: 1px solid #ccc;" type="text" >
+                    </div>
+                    <div class="item-deskripsi">
+                        <label>Lokasi Rak :</label>
+                        <input  id="edisi1"  style="width: 100%;padding: 3px;border: none;border-bottom: 1px solid #ccc;" type="text" >
+                    </div>
+                    <div class="item-deskripsi">
+                        <label>Stok :</label>
+                        <input  id="jum-stok1"  style="width: 100%;padding: 3px;border: none;border-bottom: 1px solid #ccc;" type="text" >
+                    </div>
+                    <div class="item-deskripsi">
+                        <label>File Cover :</label>
+                        <input  id="file-cover"  style="width: 100%;padding: 3px;border: none;border-bottom: 1px solid #ccc;" type="file" >
+                    </div>
+                    <div class="btn-group"> 
+                    <button class="bg-hijau" id="btn-simpan" @click="simpanStok()">Simpan</button>
+                    <button class="bg-merah" id="btn-batal" @click="modalClose()">Batal</button>
+                    </div>
+
+            </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="js/stok-app.js"></script>
+</body>
+</html>
